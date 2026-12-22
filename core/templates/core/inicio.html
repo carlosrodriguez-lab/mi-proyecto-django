@@ -3,7 +3,6 @@
 {% block content %}
 <h1 class="h3 mb-4">Lista de Tareas</h1>
 
-<!-- Panel de estadísticas -->
 <div class="row g-2 mb-4 text-center">
     <div class="col-3">
         <div class="card p-2 border-dark">
@@ -31,11 +30,10 @@
     </div>
 </div>
 
-<!-- Formulario para crear tarea -->
 <form method="post" class="card p-3 mb-4 shadow-sm">
     {% csrf_token %}
     <div class="row g-2 align-items-end">
-        <div class="col-md-5">
+        <div class="col-md-4">
             <label class="form-label small">Título</label>
             {{ form.titulo }}
         </div>
@@ -47,7 +45,7 @@
             <label class="form-label small">Prioridad</label>
             {{ form.prioridad }}
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <label class="form-label small">Límite</label>
             {{ form.fecha_limite }}
         </div>
@@ -57,26 +55,31 @@
     </div>
 </form>
 
-<!-- Buscador y filtros -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <form method="get" class="d-flex gap-2">
+    <form method="get" class="d-flex gap-2 align-items-center">
         <input type="hidden" name="filtro" value="{{ filtro }}">
         <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Buscar tarea...">
+        <select name="orden" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="-creada" {% if orden == '-creada' %}selected{% endif %}>Más recientes</option>
+            <option value="creada" {% if orden == 'creada' %}selected{% endif %}>Más antiguas</option>
+            <option value="prioridad" {% if orden == 'prioridad' %}selected{% endif %}>Prioridad</option>
+            <option value="fecha_limite" {% if orden == 'fecha_limite' %}selected{% endif %}>Fecha límite</option>
+            <option value="titulo" {% if orden == 'titulo' %}selected{% endif %}>Título A-Z</option>
+        </select>
         <button type="submit" class="btn btn-sm btn-outline-secondary">Buscar</button>
     </form>
 
     <div class="btn-group">
-        <a href="?filtro=todas{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'todas' %}btn-dark{% else %}btn-outline-dark{% endif %}">Todas</a>
-        <a href="?filtro=pendientes{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'pendientes' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pendientes</a>
-        <a href="?filtro=completadas{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'completadas' %}btn-success{% else %}btn-outline-success{% endif %}">Completadas</a>
-        <a href="?filtro=vencidas{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'vencidas' %}btn-danger{% else %}btn-outline-danger{% endif %}">Vencidas</a>
+        <a href="?filtro=todas&orden={{ orden }}{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'todas' %}btn-dark{% else %}btn-outline-dark{% endif %}">Todas</a>
+        <a href="?filtro=pendientes&orden={{ orden }}{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'pendientes' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pendientes</a>
+        <a href="?filtro=completadas&orden={{ orden }}{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'completadas' %}btn-success{% else %}btn-outline-success{% endif %}">Completadas</a>
+        <a href="?filtro=vencidas&orden={{ orden }}{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'vencidas' %}btn-danger{% else %}btn-outline-danger{% endif %}">Vencidas</a>
     </div>
 </div>
 
-<!-- Lista -->
 <ul class="list-group">
     {% for tarea in tareas %}
-    <li class="list-group-item d-flex justify-content-between align-items-center {% if tarea.esta_vencida %}list-group-item-danger{% endif %}">
+    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2 {% if tarea.esta_vencida %}list-group-item-danger{% endif %}">
         <div>
             <span class="{% if tarea.completada %}text-decoration-line-through text-muted{% endif %}">
                 {{ tarea.titulo }}
@@ -119,7 +122,8 @@
                 </button>
             </form>
 
-            <form method="post" action="{% url 'eliminar_tarea' tarea.pk %}">
+            <form method="post" action="{% url 'eliminar_tarea' tarea.pk %}"
+                  onsubmit="return confirm('¿Seguro que quieres eliminar esta tarea?');">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
             </form>

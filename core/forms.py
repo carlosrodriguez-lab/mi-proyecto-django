@@ -3,6 +3,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from .models import Tarea
 
+
 class TareaForm(forms.ModelForm):
     class Meta:
         model = Tarea
@@ -19,6 +20,7 @@ class TareaForm(forms.ModelForm):
                 'class': 'form-control'
             }),
         }
+
 
 class RegistroForm(UserCreationForm):
     email = forms.EmailField(
