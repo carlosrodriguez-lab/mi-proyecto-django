@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Editar Tarea{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Editar Tarea</h1>
+
+<form method="post" class="card p-4 shadow-sm">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label">Título</label>
+        {{ form.titulo }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Categoría</label>
+        {{ form.categoria }}
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        <a href="{% url 'inicio' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

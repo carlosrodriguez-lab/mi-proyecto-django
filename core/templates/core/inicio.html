@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<h1 class="h3 mb-4">Lista de Tareas</h1>
+
+<form method="post" class="d-flex mb-4">
+    {% csrf_token %}
+    {{ form.titulo }}
+    {{ form.categoria }}
+    <button type="submit" class="btn btn-primary">Agregar</button>
+</form>
+
+<div class="mb-3">
+    <a href="?filtro=todas" class="btn btn-sm {% if filtro == 'todas' %}btn-dark{% else %}btn-outline-dark{% endif %}">Todas</a>
+    <a href="?filtro=pendientes" class="btn btn-sm {% if filtro == 'pendientes' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pendientes</a>
+    <a href="?filtro=completadas" class="btn btn-sm {% if filtro == 'completadas' %}btn-success{% else %}btn-outline-success{% endif %}">Completadas</a>
+</div>
+
+<ul class="list-group">
+    {% for tarea in tareas %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <span class="{% if tarea.completada %}text-decoration-line-through text-muted{% endif %}">
+                {{ tarea.titulo }}
+            </span>
+            {% if tarea.categoria %}
+                <span class="badge bg-secondary ms-2">{{ tarea.categoria.nombre }}</span>
+            {% endif %}
+            {% if tarea.completada %}
+                <span class="badge bg-success ms-1">Completada</span>
+            {% else %}
+                <span class="badge bg-warning text-dark ms-1">Pendiente</span>
+            {% endif %}
+        </div>
+
+        <div class="btn-group">
+            <a href="{% url 'editar_tarea' tarea.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+
+            <form method="post" action="{% url 'completar_tarea' tarea.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-success">
+                    {% if tarea.completada %}Desmarcar{% else %}Completar{% endif %}
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'eliminar_tarea' tarea.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+            </form>
+        </div>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted text-center">No hay tareas en esta vista.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
