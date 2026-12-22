@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from datetime import date
 
 class Categoria(models.Model):
     nombre = models.CharField(max_length=50)
@@ -8,9 +9,21 @@ class Categoria(models.Model):
         return self.nombre
 
 class Tarea(models.Model):
+    PRIORIDADES = [
+        ('baja', 'Baja'),
+        ('media', 'Media'),
+        ('alta', 'Alta'),
+    ]
+
     titulo = models.CharField(max_length=100)
     completada = models.BooleanField(default=False)
     creada = models.DateTimeField(auto_now_add=True)
+    fecha_limite = models.DateField(null=True, blank=True)
+    prioridad = models.CharField(
+        max_length=10,
+        choices=PRIORIDADES,
+        default='media'
+    )
     categoria = models.ForeignKey(
         Categoria,
         on_delete=models.SET_NULL,
@@ -28,3 +41,11 @@ class Tarea(models.Model):
 
     def __str__(self):
         return self.titulo
+
+    @property
+    def esta_vencida(self):
+        return (
+            not self.completada
+            and self.fecha_limite is not None
+            and self.fecha_limite < date.today()
+        )

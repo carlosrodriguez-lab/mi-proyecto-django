@@ -6,15 +6,18 @@ from .models import Tarea
 class TareaForm(forms.ModelForm):
     class Meta:
         model = Tarea
-        fields = ['titulo', 'categoria']
+        fields = ['titulo', 'categoria', 'prioridad', 'fecha_limite']
         widgets = {
             'titulo': forms.TextInput(attrs={
                 'placeholder': 'Escribe una nueva tarea...',
-                'class': 'form-control me-2'
+                'class': 'form-control'
             }),
-            'categoria': forms.Select(attrs={
-                'class': 'form-select me-2'
-            })
+            'categoria': forms.Select(attrs={'class': 'form-select'}),
+            'prioridad': forms.Select(attrs={'class': 'form-select'}),
+            'fecha_limite': forms.DateInput(attrs={
+                'type': 'date',
+                'class': 'form-control'
+            }),
         }
 
 class RegistroForm(UserCreationForm):

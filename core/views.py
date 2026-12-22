@@ -1,6 +1,8 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login
+from django.db.models import Q
 from django.shortcuts import render, get_object_or_404, redirect
+from datetime import date
 from .models import Tarea
 from .forms import TareaForm, RegistroForm
 
@@ -17,17 +19,37 @@ def inicio(request):
         form = TareaForm()
 
     filtro = request.GET.get('filtro', 'todas')
-    tareas = Tarea.objects.filter(usuario=request.user).order_by('-creada')
+    q = request.GET.get('q', '').strip()
+
+    base_qs = Tarea.objects.filter(usuario=request.user)
+    tareas = base_qs.order_by('-creada')
+
+    if q:
+        tareas = tareas.filter(Q(titulo__icontains=q))
 
     if filtro == 'pendientes':
         tareas = tareas.filter(completada=False)
     elif filtro == 'completadas':
         tareas = tareas.filter(completada=True)
+    elif filtro == 'vencidas':
+        tareas = tareas.filter(completada=False, fecha_limite__lt=date.today())
+
+    total = base_qs.count()
+    pendientes = base_qs.filter(completada=False).count()
+    completadas = base_qs.filter(completada=True).count()
+    vencidas = base_qs.filter(completada=False, fecha_limite__lt=date.today()).count()
 
     return render(request, 'core/inicio.html', {
         'tareas': tareas,
         'form': form,
-        'filtro': filtro
+        'filtro': filtro,
+        'q': q,
+        'stats': {
+            'total': total,
+            'pendientes': pendientes,
+            'completadas': completadas,
+            'vencidas': vencidas,
+        }
     })
 
 @login_required

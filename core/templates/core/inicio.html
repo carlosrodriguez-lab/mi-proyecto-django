@@ -3,31 +3,107 @@
 {% block content %}
 <h1 class="h3 mb-4">Lista de Tareas</h1>
 
-<form method="post" class="d-flex mb-4">
-    {% csrf_token %}
-    {{ form.titulo }}
-    {{ form.categoria }}
-    <button type="submit" class="btn btn-primary">Agregar</button>
-</form>
-
-<div class="mb-3">
-    <a href="?filtro=todas" class="btn btn-sm {% if filtro == 'todas' %}btn-dark{% else %}btn-outline-dark{% endif %}">Todas</a>
-    <a href="?filtro=pendientes" class="btn btn-sm {% if filtro == 'pendientes' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pendientes</a>
-    <a href="?filtro=completadas" class="btn btn-sm {% if filtro == 'completadas' %}btn-success{% else %}btn-outline-success{% endif %}">Completadas</a>
+<!-- Panel de estadísticas -->
+<div class="row g-2 mb-4 text-center">
+    <div class="col-3">
+        <div class="card p-2 border-dark">
+            <div class="small text-muted">Total</div>
+            <div class="h5 mb-0">{{ stats.total }}</div>
+        </div>
+    </div>
+    <div class="col-3">
+        <div class="card p-2 border-warning">
+            <div class="small text-muted">Pendientes</div>
+            <div class="h5 mb-0 text-warning">{{ stats.pendientes }}</div>
+        </div>
+    </div>
+    <div class="col-3">
+        <div class="card p-2 border-success">
+            <div class="small text-muted">Completadas</div>
+            <div class="h5 mb-0 text-success">{{ stats.completadas }}</div>
+        </div>
+    </div>
+    <div class="col-3">
+        <div class="card p-2 border-danger">
+            <div class="small text-muted">Vencidas</div>
+            <div class="h5 mb-0 text-danger">{{ stats.vencidas }}</div>
+        </div>
+    </div>
 </div>
 
+<!-- Formulario para crear tarea -->
+<form method="post" class="card p-3 mb-4 shadow-sm">
+    {% csrf_token %}
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small">Título</label>
+            {{ form.titulo }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">Categoría</label>
+            {{ form.categoria }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Prioridad</label>
+            {{ form.prioridad }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Límite</label>
+            {{ form.fecha_limite }}
+        </div>
+    </div>
+    <div class="mt-3 text-end">
+        <button type="submit" class="btn btn-primary">Agregar tarea</button>
+    </div>
+</form>
+
+<!-- Buscador y filtros -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input type="hidden" name="filtro" value="{{ filtro }}">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Buscar tarea...">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Buscar</button>
+    </form>
+
+    <div class="btn-group">
+        <a href="?filtro=todas{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'todas' %}btn-dark{% else %}btn-outline-dark{% endif %}">Todas</a>
+        <a href="?filtro=pendientes{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'pendientes' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pendientes</a>
+        <a href="?filtro=completadas{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'completadas' %}btn-success{% else %}btn-outline-success{% endif %}">Completadas</a>
+        <a href="?filtro=vencidas{% if q %}&q={{ q }}{% endif %}" class="btn btn-sm {% if filtro == 'vencidas' %}btn-danger{% else %}btn-outline-danger{% endif %}">Vencidas</a>
+    </div>
+</div>
+
+<!-- Lista -->
 <ul class="list-group">
     {% for tarea in tareas %}
-    <li class="list-group-item d-flex justify-content-between align-items-center">
+    <li class="list-group-item d-flex justify-content-between align-items-center {% if tarea.esta_vencida %}list-group-item-danger{% endif %}">
         <div>
             <span class="{% if tarea.completada %}text-decoration-line-through text-muted{% endif %}">
                 {{ tarea.titulo }}
             </span>
+
             {% if tarea.categoria %}
                 <span class="badge bg-secondary ms-2">{{ tarea.categoria.nombre }}</span>
             {% endif %}
+
+            {% if tarea.prioridad == 'alta' %}
+                <span class="badge bg-danger ms-1">Alta</span>
+            {% elif tarea.prioridad == 'media' %}
+                <span class="badge bg-info text-dark ms-1">Media</span>
+            {% else %}
+                <span class="badge bg-light text-dark border ms-1">Baja</span>
+            {% endif %}
+
+            {% if tarea.fecha_limite %}
+                <span class="badge {% if tarea.esta_vencida %}bg-danger{% else %}bg-dark{% endif %} ms-1">
+                    📅 {{ tarea.fecha_limite|date:"d/m/Y" }}
+                </span>
+            {% endif %}
+
             {% if tarea.completada %}
                 <span class="badge bg-success ms-1">Completada</span>
+            {% elif tarea.esta_vencida %}
+                <span class="badge bg-danger ms-1">Vencida</span>
             {% else %}
                 <span class="badge bg-warning text-dark ms-1">Pendiente</span>
             {% endif %}
