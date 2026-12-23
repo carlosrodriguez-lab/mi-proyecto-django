@@ -1,4 +1,3 @@
-cat << 'EOF' > README.md
 # Mi Proyecto Django
 
 Aplicación web de lista de tareas desarrollada con Django 5 y Bootstrap 5 en Kali Linux.
