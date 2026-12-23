@@ -1,24 +1,33 @@
 # Mi Proyecto Django
 
-Aplicación web de lista de tareas desarrollada con Django 5 y Bootstrap 5 en Kali Linux.
+Aplicación web y API REST de lista de tareas desarrollada con **Django**, **Django REST Framework** y **Bootstrap 5** en Kali Linux.
 
-## Características
-- Autenticación de usuarios (registro, login, logout)
-- Tareas aisladas por usuario
-- CRUD completo (crear, editar, completar, eliminar)
-- Categorías y prioridades (Baja, Media, Alta)
-- Fecha límite con alerta de tareas vencidas
-- Buscador, filtros y ordenamiento
-- Panel de estadísticas
+## Funcionalidades
+
+- Autenticación de usuarios (registro, login y logout).
+- Tareas aisladas por usuario.
+- CRUD completo: crear, editar, completar/desmarcar y eliminar tareas.
+- Categorías y prioridades (`Baja`, `Media`, `Alta`).
+- Fecha límite con detección automática de tareas vencidas.
+- Buscador, filtros (Todas, Pendientes, Completadas, Vencidas) y ordenamiento.
+- Panel de estadísticas.
+- API REST segura con DRF y documentación interactiva Swagger/ReDoc.
+- Pruebas automáticas con `django.test`.
+
+## Tecnologías
+
+- Python 3.14
+- Django 6 / 5.2
+- Django REST Framework
+- drf-spectacular
+- Bootstrap 5
+- SQLite3
 
 ## Instalación local
+
 ```bash
 git clone https://github.com/carlosrodriguez-lab/mi-proyecto-django.git
 cd mi-proyecto-django
 python3 -m venv .venv
 source .venv/bin/activate
-pip install django python-dotenv
-cp .env.example .env  # o crea tu propio .env con SECRET_KEY y DEBUG
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
+pip install -r requirements.txt
